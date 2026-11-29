@@ -1,10 +1,10 @@
-import { aspek, detailUrl, filterKatalog, harga, jamOperasional, skor, statistikTenant, surveiUrl } from './katalog.js';
+import { aspek, detailUrl, filterKatalog, harga, jamOperasional, kunciKategori, skor, statistikTenant, surveiUrl } from './katalog.js';
 import { muatSlide } from './slide.js';
 
 const id = nama => document.getElementById(nama);
 const entitas = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const teks = nilai => String(nilai).replace(/[&<>"']/g, huruf => entitas[huruf]);
-const kelasKategori = { Makanan: '', Minuman: 'cat-minuman', Snack: 'cat-snack' };
+const kelasKategori = { makanan: '', minuman: 'cat-minuman', snack: 'cat-snack' };
 const foto = path => typeof path === 'string' && /^\/(?:assets|foto)\/[a-z0-9-]+\.(?:jpg|png|webp)$/i.test(path) ? path : '';
 const img = (path, alt) => foto(path) ? `<img src="${teks(path)}" alt="${teks(alt)}" loading="lazy" decoding="async">` : '';
 const bintang = nilai => '★'.repeat(Math.round(nilai)) + '☆'.repeat(5 - Math.round(nilai));
@@ -18,7 +18,7 @@ function kartu(t) {
   const kategori = [...new Set(t.menu.map(m => m.kategori))].join(', ');
   const menu = t.menu.slice(0, 6).map(m => `
     <a class="gf-menu-item" href="${detail}"><div class="gf-menu-img-box">${img(m.foto, '')}
-      <span class="gf-menu-cat-badge ${kelasKategori[m.kategori]}">${teks(m.kategori)}</span></div>
+      <span class="gf-menu-cat-badge ${kelasKategori[kunciKategori(m.kategori)]}">${teks(m.kategori)}</span></div>
       <div class="gf-menu-price">${harga(m.harga)}</div><div class="gf-menu-name">${teks(m.nama)}</div></a>`).join('');
   const mulai = t.menu.length ? 'Mulai ' + harga(Math.min(...t.menu.map(m => m.harga))) : 'Menu belum tersedia';
   return `<article class="tenant-card gf-card">
@@ -117,7 +117,7 @@ export function kampusKatalog(daftar) {
 }
 
 export function menuDetail(t, kategori = 'ALL') {
-  const daftar = t.menu.filter(m => kategori === 'ALL' || m.kategori === kategori);
+  const daftar = t.menu.filter(m => kategori === 'ALL' || kunciKategori(m.kategori) === kunciKategori(kategori));
   for (const btn of id('detailMenuCatTabs').querySelectorAll('button')) {
     btn.classList.toggle('active', btn.dataset.cat === kategori);
     btn.setAttribute('aria-pressed', btn.dataset.cat === kategori);
@@ -125,7 +125,7 @@ export function menuDetail(t, kategori = 'ALL') {
   id('detailMenuCountBadge').textContent = daftar.length + ' menu tersedia';
   id('detailMenuGrid').innerHTML = daftar.map(m => `
     <article class="menu-card-photo"><div class="menu-card-img-wrap">${img(m.foto, '')}<div class="menu-card-badges">
-    <span class="menu-card-cat-pill ${kelasKategori[m.kategori]}">${teks(m.kategori)}</span>
+    <span class="menu-card-cat-pill ${kelasKategori[kunciKategori(m.kategori)]}">${teks(m.kategori)}</span>
     ${m.andalan ? '<span class="menu-card-rec-pill">★ Rekomendasi</span>' : ''}</div></div>
     <div class="menu-card-body"><h3 class="menu-card-title">${teks(m.nama)}</h3><p class="menu-card-desc">${teks(m.deskripsi)}</p>
     <div class="menu-card-footer"><span class="menu-card-price">${harga(m.harga)}</span><span class="badge ${m.tersedia === false ? 'badge-danger' : 'badge-success'}">${m.tersedia === false ? 'Habis' : 'Tersedia'}</span></div></div></article>

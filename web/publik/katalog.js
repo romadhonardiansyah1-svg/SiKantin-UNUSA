@@ -3,6 +3,7 @@ export const kunciAspek = ['rasa', 'kebersihan', 'porsi', 'kualitas', 'cara_pemb
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 export const harga = nilai => rupiah.format(nilai);
 export const skor = nilai => nilai.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const kunciKategori = kategori => String(kategori ?? '').trim().toLocaleLowerCase('id');
 export const detailUrl = tenant => '/tenant/' + encodeURIComponent(tenant.slug);
 export function jamOperasional({ jam_buka, jam_tutup }) {
   if (!jam_buka || !jam_tutup) return '';
@@ -29,7 +30,7 @@ export function filterKatalog(daftar, params) {
   const kategori = params.get('kategori');
   const kata = (params.get('q') || '').trim().toLocaleLowerCase('id');
   const hasil = daftar.filter(t => {
-    const menu = kategori ? t.menu.filter(m => m.kategori === kategori) : t.menu;
+    const menu = kategori ? t.menu.filter(m => kunciKategori(m.kategori) === kunciKategori(kategori)) : t.menu;
     return (!kampus || t.kampus === kampus) && (!kategori || menu.length > 0)
       && [t.nama, ...menu.map(m => m.nama)].some(n => n.toLocaleLowerCase('id').includes(kata));
   });
