@@ -89,10 +89,9 @@
 }
 .hero-poster-wrap {
   width: 100% !important;
-  max-width: 640px !important;
-  margin-inline: auto;
   height: auto !important;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 17 / 5;
+  max-height: 340px;
   border-radius: 16px !important;
   overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
@@ -125,7 +124,7 @@
   left: 1.1rem !important;
 }
 .hero-poster-slide img {
-  object-fit: contain;
+  object-fit: cover;
 }
 .catalog-search-input {
   height: 52px !important;
