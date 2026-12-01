@@ -98,17 +98,25 @@ export function grafik(key, judul, tipe, labels, data) {
   const canvas = id(key);
   const formatAngka = v => v == null ? '—' : (Number.isInteger(v) ? v : skor(v));
   canvas.setAttribute('aria-label', judul + '. ' + labels.map((l, i) => l + ' ' + formatAngka(data[i])).join(', '));
+  const warnaSemantik = tipe === 'bar'
+    ? data.map(v => v == null ? '#cbd5e1' : v < 3.5 ? '#dc2626' : v < 4.2 ? '#d97706' : '#059669')
+    : 'rgba(5, 150, 105, 0.10)';
+  const warnaGaris = tipe === 'bar'
+    ? data.map(v => v == null ? '#94a3b8' : v < 3.5 ? '#b91c1c' : v < 4.2 ? '#b45309' : '#047857')
+    : '#047857';
   const old = window.Chart.getChart(canvas);
   if (old) {
     old.data.labels = labels;
     old.data.datasets[0].data = data;
+    old.data.datasets[0].backgroundColor = warnaSemantik;
+    old.data.datasets[0].borderColor = warnaGaris;
     old.update('none');
     return;
   }
   const chart = new window.Chart(canvas, {
-    type: tipe, data: { labels, datasets: [{ label: judul, data, borderColor: '#007546',
-      backgroundColor: tipe === 'bar' ? ['#006837', '#10b981', '#fbbf24', '#34b778', '#059669'] : '#10b98126',
-      borderWidth: 2, borderRadius: 6, fill: tipe === 'line', tension: .3 }] },
+    type: tipe, data: { labels, datasets: [{ label: judul, data, borderColor: warnaGaris,
+      backgroundColor: warnaSemantik,
+      borderWidth: tipe === 'bar' ? 1 : 2, borderRadius: 6, fill: tipe === 'line', tension: .3 }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
       scales: { y: { beginAtZero: true, suggestedMax: tipe === 'bar' ? 5 : undefined, ticks: { precision: tipe === 'line' ? 0 : 1 } } } }
   });
@@ -137,6 +145,16 @@ function komentar(key, daftar) {
     list.append(item);
   }
 }
+function tandaiSkorPratinjau(idElemen, angka) {
+  const el = id(idElemen);
+  const kartu = el?.closest('.stat-card') || el?.parentElement?.parentElement;
+  if (!kartu) return;
+  kartu.classList.remove('is-kpi-danger', 'is-kpi-warning', 'is-kpi-good');
+  if (angka == null || !Number.isFinite(angka)) return;
+  if (angka < 3.5) kartu.classList.add('is-kpi-danger');
+  else if (angka < 4.2) kartu.classList.add('is-kpi-warning');
+  else if (angka >= 4.5) kartu.classList.add('is-kpi-good');
+}
 function dasbor(daftar) {
   const ts = daftar.filter(t => kampus('adminDashboardCampusFilter', t));
   const ulasan = tanggapan(ts);
@@ -145,6 +163,7 @@ function dasbor(daftar) {
   isi('adminStatMenus', ts.reduce((n, t) => n + t.menu.length, 0));
   isi('adminStatReviews', s.jumlah);
   isi('adminStatAvgRating', nilai(s));
+  tandaiSkorPratinjau('adminStatAvgRating', s.nilai);
   const rendah = ts.map(t => ({ t, s: statistik(t.ulasan) })).filter(x => x.s.jumlah && x.s.nilai < 4.2);
   id('adminAttentionCard').hidden = !rendah.length;
   id('adminAttentionList').replaceChildren(...rendah.map(({ t, s: st }) => tautan('/pratinjau/admin/laporan', t.nama + ' · ' + skor(st.nilai))));
@@ -205,6 +224,7 @@ function proses(key, daftar) {
     }
     const s = statistik(t.ulasan);
     isi('tenantKpiAvg', nilai(s));
+    tandaiSkorPratinjau('tenantKpiAvg', s.nilai);
     isi('tenantKpiMenus', t.menu.length);
     isi('tenantKpiReviews', s.jumlah);
     const idx = s.aspek.indexOf(Math.max(...s.aspek));

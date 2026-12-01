@@ -7,16 +7,19 @@ import { muatSlide } from './slide.js';
 const id = nama => document.getElementById(nama);
 const entitas = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const teks = nilai => String(nilai ?? '').replace(/[&<>"']/g, huruf => entitas[huruf]);
-const kelasKategori = { makanan: '', minuman: 'cat-minuman', snack: 'cat-snack' };
 const foto = path => typeof path === 'string' && /^\/(?:assets|foto)\/[a-z0-9-]+\.(?:jpg|png|webp)$/i.test(path) ? path : '';
 const placeholderSvg = tipe => `<span class="foto-placeholder" aria-hidden="true">${
   tipe === 'stand'
-    ? '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg>'
-    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>'
+    ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l2-5h14l2 5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M9 21v-6h6v6"/></svg>'
+    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>'
 }</span>`;
 const img = (path, alt, tipe = 'menu') => foto(path)
   ? `<img src="${teks(path)}" alt="${teks(alt)}" loading="lazy" decoding="async">`
   : placeholderSvg(tipe);
+
+// Bersihkan kalimat dua-warna AI pada hero dan jadikan judul semantik ringkas
+const judulHero = document.querySelector('#screen-public-index .hero-cafe-title');
+if (judulHero) judulHero.textContent = 'Katalog Stand & Menu Kantin UNUSA';
 
 const bintangHtml = nilai => {
   const penuh = Math.round(nilai);
@@ -58,33 +61,30 @@ function kartu(t, params) {
     : 'Belum ada penilaian';
   const kategori = [...new Set(t.menu.map(m => labelKategori(m.kategori)).filter(Boolean))].join(', ');
   const tampilMenu = urutMenuKartu(t.menu, params);
+  // Tanpa stiker kategori warna-warni di atas foto menu kecil agar visual makanan bersih
   const menu = tampilMenu.map(m => {
-    const labelKat = labelKategori(m.kategori);
     const habis = m.tersedia === false;
     return `<a class="gf-menu-item${habis ? ' is-habis' : ''}" href="${detail}">
-      <div class="gf-menu-img-box">${img(m.foto, '', 'menu')}
-        <span class="gf-menu-cat-badge ${kelasKategori[kunciKategori(m.kategori)] || ''}">${teks(labelKat)}</span>
-        ${habis ? '<span class="gf-menu-sold-badge">Habis</span>' : ''}
-      </div>
+      <div class="gf-menu-img-box">${img(m.foto, '', 'menu')}${habis ? '<span class="gf-menu-sold-badge">Habis</span>' : ''}</div>
       <div class="gf-menu-price">${harga(m.harga)}</div>
       <div class="gf-menu-name">${teks(m.nama)}</div></a>`;
   }).join('');
   const mulai = hargaMulai(t.menu);
   const lihatLainnya = t.menu.length > tampilMenu.length
     ? `<a class="gf-see-more-slot" href="${detail}"><span class="gf-see-more-circle">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span><span class="gf-see-more-label">Lihat lainnya</span></a>`
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span><span class="gf-see-more-label">Lihat semua</span></a>`
     : '';
   const blokMenu = t.menu.length
     ? `<div class="gf-menu-carousel">${menu}${lihatLainnya}</div>`
     : `<div class="gf-empty-menu">Daftar menu sedang dalam proses pengisian pengelola.</div>`;
-  const teksKunjungi = t.menu.length ? `Kunjungi toko (${t.menu.length} menu)` : 'Lihat profil stand';
+  const teksKunjungi = t.menu.length ? `Lihat ${t.menu.length} menu` : 'Lihat profil stand';
   return `<article class="tenant-card gf-card">
     <div class="gf-header"><a href="${detail}" class="gf-thumb-wrap" aria-label="Lihat ${teks(t.nama)}">${img(t.foto, '', 'stand')}</a>
     <div class="gf-info"><h3 class="gf-title"><a href="${detail}">${teks(t.nama)}</a></h3>
-    <div class="gf-meta-row">${nilai}${kategori ? '<span class="gf-sep" aria-hidden="true">|</span><span>' + teks(kategori) + '</span>' : ''}</div>
+    <div class="gf-meta-row">${nilai}${kategori ? '<span class="gf-sep" aria-hidden="true">·</span><span>' + teks(kategori) + '</span>' : ''}</div>
     <div class="gf-campus-row"><span class="gf-campus-label">
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-      Kampus ${teks(t.kampus)} UNUSA</span><span class="gf-sep" aria-hidden="true">|</span><span class="gf-pay-label">Tunai &amp; QRIS</span></div>
+      Kampus ${teks(t.kampus)} UNUSA</span><span class="gf-sep" aria-hidden="true">·</span><span class="gf-pay-label">Tunai &amp; QRIS</span></div>
     ${jam ? `<div class="gf-campus-row gf-hours-row">${badgeBuka(t)}<span>Jam buka ${teks(jam)}</span></div>` : ''}
     <div class="gf-tags-row">${ringkas.nilai >= 4.5 ? '<span class="gf-tag-pill is-emerald">Rating Tinggi</span>' : ''}<span class="gf-tag-pill">${teks(mulai)}</span></div></div></div>
     ${blokMenu}
@@ -197,6 +197,47 @@ inputCariMenu.addEventListener('input', () => {
   if (tenantAktifDetail) menuDetail(tenantAktifDetail, kategoriDetailAktif);
 });
 
+function kartuMenuAndalan(m) {
+  const habis = m.tersedia === false;
+  const labelKat = labelKategori(m.kategori);
+  return `<article class="menu-featured-card${habis ? ' is-habis' : ''}">
+    <div class="menu-featured-img-wrap">
+      ${img(m.foto, '', 'menu')}
+      <span class="menu-featured-badge">★ Menu Andalan</span>
+      ${habis ? '<span class="menu-sold-pill">Habis</span>' : ''}
+    </div>
+    <div class="menu-featured-body">
+      <h3 class="menu-featured-title">${teks(m.nama)}</h3>
+      ${m.deskripsi ? `<p class="menu-featured-desc">${teks(m.deskripsi)}</p>` : ''}
+      <div class="menu-featured-footer">
+        <span class="menu-featured-price">${harga(m.harga)}</span>
+        <span class="menu-row-cat">${teks(labelKat)}</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+function barisMenuReguler(m) {
+  const habis = m.tersedia === false;
+  const labelKat = labelKategori(m.kategori);
+  const urlFoto = foto(m.foto);
+  return `<article class="menu-row-card${habis ? ' is-habis' : ''}${urlFoto ? '' : ' is-no-photo'}">
+    <div class="menu-row-info">
+      <div class="menu-row-head">
+        <h3 class="menu-row-title">${teks(m.nama)}</h3>
+        ${habis ? '<span class="menu-sold-inline">Habis</span>' : ''}
+      </div>
+      ${m.deskripsi ? `<p class="menu-row-desc">${teks(m.deskripsi)}</p>` : ''}
+      <div class="menu-row-meta">
+        <span class="menu-row-price">${harga(m.harga)}</span>
+        <span class="menu-row-dot" aria-hidden="true">·</span>
+        <span class="menu-row-cat">${teks(labelKat)}</span>
+      </div>
+    </div>
+    ${urlFoto ? `<div class="menu-row-thumb"><img src="${teks(urlFoto)}" alt="" loading="lazy" decoding="async"></div>` : ''}
+  </article>`;
+}
+
 export function menuDetail(t, kategori = 'ALL') {
   tenantAktifDetail = t;
   kategoriDetailAktif = kategori;
@@ -215,20 +256,36 @@ export function menuDetail(t, kategori = 'ALL') {
   const habis = daftar.length - tersedia;
   id('detailMenuCountBadge').textContent = !adaMenu
     ? 'Menu sedang disiapkan'
-    : habis > 0 ? `${tersedia} tersedia · ${habis} habis` : `${tersedia} menu tersedia`;
+    : habis > 0 ? `${tersedia} tersedia · ${habis} habis` : `${tersedia} menu`;
   const pesanKosong = !adaMenu
     ? 'Daftar menu untuk stand ini sedang dalam proses pengisian oleh pengelola kantin.'
     : kataMenuDetail
       ? 'Tidak ada menu yang cocok dengan pencarian Anda.'
       : 'Belum ada menu pada kategori ini.';
-  id('detailMenuGrid').innerHTML = daftar.map(m => {
-    const labelKat = labelKategori(m.kategori);
-    return `<article class="menu-card-photo"><div class="menu-card-img-wrap">${img(m.foto, '', 'menu')}<div class="menu-card-badges">
-      <span class="menu-card-cat-pill ${kelasKategori[kunciKategori(m.kategori)] || ''}">${teks(labelKat)}</span>
-      ${m.andalan ? '<span class="menu-card-rec-pill">★ Rekomendasi</span>' : ''}</div></div>
-      <div class="menu-card-body"><h3 class="menu-card-title">${teks(m.nama)}</h3>${m.deskripsi ? `<p class="menu-card-desc">${teks(m.deskripsi)}</p>` : ''}
-      <div class="menu-card-footer"><span class="menu-card-price">${harga(m.harga)}</span><span class="badge ${m.tersedia === false ? 'badge-danger' : 'badge-success'}">${m.tersedia === false ? 'Habis' : 'Tersedia'}</span></div></div></article>`;
-  }).join('') || `<p class="empty-note">${pesanKosong}</p>`;
+
+  if (!daftar.length) {
+    id('detailMenuGrid').innerHTML = `<p class="empty-note">${pesanKosong}</p>`;
+    return;
+  }
+
+  const andalan = daftar.filter(m => m.andalan);
+  const reguler = daftar.filter(m => !m.andalan);
+  const duaTingkat = andalan.length > 0 && reguler.length > 0;
+
+  let html = '';
+  if (andalan.length) {
+    html += `<div class="menu-tier-section">
+      ${duaTingkat ? '<div class="menu-tier-label">Menu Andalan</div>' : ''}
+      <div class="menu-tier-featured">${andalan.map(kartuMenuAndalan).join('')}</div>
+    </div>`;
+  }
+  if (reguler.length) {
+    html += `<div class="menu-tier-section">
+      ${duaTingkat ? '<div class="menu-tier-label">Daftar Menu</div>' : ''}
+      <div class="menu-tier-regular">${reguler.map(barisMenuReguler).join('')}</div>
+    </div>`;
+  }
+  id('detailMenuGrid').innerHTML = html;
 }
 
 const deskripsiTenant = id('detailTenantDesc');
@@ -240,6 +297,9 @@ const badgeBayarDetail = document.createElement('span');
 badgeBayarDetail.className = 'gf-tag-pill';
 badgeBayarDetail.textContent = 'Tunai & QRIS';
 id('detailCampusBadge').after(badgeBayarDetail);
+
+const judulAspek = id('detailAspectGrid')?.previousElementSibling;
+if (judulAspek) judulAspek.textContent = 'Detail Kepuasan Pelanggan';
 
 const subjudulUlasan = id('detailReviewsList')?.previousElementSibling?.querySelector('p');
 if (subjudulUlasan) subjudulUlasan.textContent = 'Ulasan terverifikasi dari sivitas akademika dan pengunjung UNUSA';
@@ -275,7 +335,8 @@ export function detail(t, kembali) {
   id('detailAspectGrid').innerHTML = aspek.map((nama, i) => {
     const val = nilai.aspek[i];
     const persen = val != null ? Math.max(0, Math.min(100, Math.round((val / 5) * 100))) : 0;
-    return `<div class="aspect-box aspect-box-bar">
+    const rendah = val != null && val < 4.2;
+    return `<div class="aspect-box aspect-box-bar${rendah ? ' is-low-aspect' : ''}">
       <div class="aspect-box-top"><span>${nama}</span><strong>${val != null ? skor(val) + ' / 5' : '—'}</strong></div>
       <div class="aspect-progress-track" aria-hidden="true"><div class="aspect-progress-fill" style="width:${persen}%"></div></div>
     </div>`;

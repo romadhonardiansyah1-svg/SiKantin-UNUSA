@@ -70,8 +70,8 @@ try {
     await page.goto(origin);
     assert.equal(new URL(page.url()).pathname, '/');
     assert.equal(await page.locator('#heroPosterTrack img').count(), 3);
-    assert.ok(await page.locator('.poster-control').isVisible(), 'Tombol jeda atau putar poster tersedia.');
-    assert.equal(await page.locator('.poster-dot').count(), 3);
+    assert.ok(await page.locator('.poster-control').isHidden(), 'Poster tampil bersih tanpa tombol jeda atau lambang slide.');
+    assert.equal(await page.locator('.poster-dot').count(), 0);
     const tenant = page.locator('.gf-card');
     await tenant.first().waitFor();
     assert.equal(await tenant.count(), 17);

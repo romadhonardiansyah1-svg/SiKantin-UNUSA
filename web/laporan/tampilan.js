@@ -7,6 +7,17 @@ const nilai = x => x == null ? '—' : skor(x);
 const daftarJam = Array.from({ length: 24 }, (_, jam) => String(jam).padStart(2, '0') + ':00');
 const periode = { '3_months': 3, '6_months': 6, '1_year': 12 };
 
+function tandaiKpiSkor(idElemen, angka) {
+  const el = id(idElemen);
+  const kartu = el?.closest('.stat-card') || el?.parentElement?.parentElement;
+  if (!kartu) return;
+  kartu.classList.remove('is-kpi-danger', 'is-kpi-warning', 'is-kpi-good');
+  if (angka == null || !Number.isFinite(angka)) return;
+  if (angka < 3.5) kartu.classList.add('is-kpi-danger');
+  else if (angka < 4.2) kartu.classList.add('is-kpi-warning');
+  else if (angka >= 4.5) kartu.classList.add('is-kpi-good');
+}
+
 function grafikLaporan(a, b, laporan) {
   grafik(a, 'Skor per aspek', 'bar', aspek, laporan.statistik.aspek);
   grafik(b, 'Waktu pengisian ulasan (WIB)', 'line', daftarJam, laporan.jam);
@@ -99,6 +110,7 @@ export async function dasbor({ panel, signal }) {
     isi('adminStatMenus', data.jumlah_menu);
     isi('adminStatReviews', data.statistik.jumlah);
     isi('adminStatAvgRating', nilai(data.statistik.nilai));
+    tandaiKpiSkor('adminStatAvgRating', data.statistik.nilai);
     grafikLaporan('aspectChart', 'peakHoursChart', data);
     tabel('adminDashboardLatestReviewsBody', data.ulasan.slice(0, 5).map(u =>
       [tanggal.format(new Date(u.waktu)) + ' WIB', u.tenant, u.status, nilai(u.nilai), u.komentar || '—']));
@@ -213,6 +225,7 @@ export async function laporanAdmin({ panel, signal }) {
     isi('waktuLaporan', waktu);
     isi('reportKpiReviews', data.statistik.jumlah);
     isi('reportKpiAvg', nilai(data.statistik.nilai));
+    tandaiKpiSkor('reportKpiAvg', data.statistik.nilai);
     isi('reportKpiStatus', 'Kriteria belum ditetapkan');
     tabel('evaluationReportTableBody', data.per_tenant.map((t, i) => [
       i + 1,
@@ -305,6 +318,7 @@ export async function laporanPemilik({ panel, signal }) {
 
   function renderData(data) {
     isi('tenantKpiAvg', nilai(data.statistik.nilai));
+    tandaiKpiSkor('tenantKpiAvg', data.statistik.nilai);
     isi('tenantKpiReviews', data.statistik.jumlah);
     isi('tenantKpiMenus', data.jumlah_menu);
     const angkaAspek = data.statistik.aspek.map(v => v ?? 0);

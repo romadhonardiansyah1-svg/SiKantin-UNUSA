@@ -1,7 +1,9 @@
 #previewStatus:not([data-siap]),
 #konten[data-muat] > section { display: none !important; }
 
-/* Skeleton Shimmer */
+/* ==========================================================================
+   1. SKELETON SHIMMER
+   ========================================================================== */
 .muat-halaman { padding-block: 1.2rem 2rem; }
 .muat-pesan { color: var(--text-secondary); font-size: .875rem; margin-bottom: .8rem; }
 .muat-halaman > * + * { margin-top: .85rem; }
@@ -21,7 +23,7 @@
   background: #e8eef2;
   border-radius: var(--radius-md);
 }
-.muat-hero { min-height: clamp(12rem, 26vw, 21rem); background: #e4eee8; }
+.muat-hero { min-height: clamp(11rem, 22vw, 18rem); background: #e4eee8; }
 .muat-foto { height: 5rem; }
 .muat-isian { height: 2.7rem; }
 .muat-garis { height: .85rem; width: min(80%, 20rem); }
@@ -33,62 +35,200 @@
   .muat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Hero Poster Controls & Pagination Dots */
-.poster-control {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 4;
-  width: 2.75rem;
-  height: 2.75rem;
-  font-size: 0.9rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-}
-.poster-dots {
-  position: absolute;
-  left: 0.75rem;
-  bottom: 0.65rem;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.55rem;
-  border-radius: 9999px;
-  background: rgba(6, 78, 59, 0.72);
-}
-.poster-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  padding: 0;
-  border-radius: 9999px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.48);
-  cursor: pointer;
-  transition: width 0.18s ease, background-color 0.18s ease;
-}
-.poster-dot.active {
-  width: 1.25rem;
-  background: #ffffff;
+/* ==========================================================================
+   2. TABULAR NUMERALS & SUBTLE SURFACE SYSTEM
+   ========================================================================== */
+.stat-val,
+#reportKpiReviews,
+#reportKpiAvg,
+#detailAvgScore,
+#reviewSuccessScore,
+.gf-rating-val,
+.gf-menu-price,
+.menu-featured-price,
+.menu-row-price,
+.review-card-score,
+.campus-pill .badge,
+#screen-internal .data-table td {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
-/* Catalog Cards, Placeholders, Live Open Badge, & WCAG AA Category Contrast */
+/* ==========================================================================
+   3. UTILITY-FIRST HOMEPAGE HERO: PURE VISUAL BANNER + PROMINENT SEARCH + SEGMENTED PILLS
+   ========================================================================== */
+.poster-control,
+.poster-dots {
+  display: none !important;
+}
+
+.hero-cafe-section {
+  padding: 1rem 0 0.35rem !important;
+  background: transparent !important;
+}
+.hero-cafe-card.hero-split-v3 {
+  display: block !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+}
+/* Sembunyikan teks basa-basi AI secara visual namun pertahankan H1 bagi pembaca layar */
+.hero-split-v3 .hero-cafe-content {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.hero-poster-wrap {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 3 / 1;
+  max-height: 340px;
+  border-radius: 16px !important;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  background: #e9efec !important;
+}
+.hero-poster-track {
+  cursor: default !important;
+}
+
+/* Prominent Search Bar + Segmented Campus Control */
+.catalog-sticky-toolbar {
+  top: calc(var(--header-height, 68px) - 1px) !important;
+  padding: 0.9rem 0 0.85rem !important;
+  background: rgba(246, 248, 247, 0.96) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  margin-bottom: 1rem;
+}
+.catalog-toolbar-row {
+  gap: 0.75rem !important;
+  margin-bottom: 0.75rem !important;
+}
+.catalog-search-box {
+  max-width: 640px !important;
+  flex: 1 1 320px !important;
+}
+.catalog-search-box svg {
+  color: var(--unusa-green) !important;
+  left: 1.1rem !important;
+}
+.catalog-search-input {
+  height: 52px !important;
+  padding: 0.5rem 1rem 0.5rem 2.9rem !important;
+  border-radius: 14px !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  font-size: 0.96rem !important;
+  font-weight: 500 !important;
+}
+.catalog-search-input:focus {
+  border-color: var(--unusa-green) !important;
+  box-shadow: 0 0 0 3px rgba(0, 104, 55, 0.12) !important;
+}
+.catalog-select {
+  height: 52px !important;
+  min-height: 52px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  background-color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+/* Segmented Control Pill Kampus A / B / C */
+#publicCampusFilterBar.campus-filter-bar {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 0.25rem !important;
+  padding: 0.3rem !important;
+  background: #e8eeeb !important;
+  border-radius: 13px !important;
+  width: auto;
+  max-width: 100%;
+}
+#publicCampusFilterBar .campus-pill {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #334155 !important;
+  font-weight: 600 !important;
+  font-size: 0.86rem !important;
+  min-height: 2.5rem !important;
+  padding: 0.42rem 0.9rem !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+#publicCampusFilterBar .campus-pill:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.55) !important;
+  color: #0f172a !important;
+}
+#publicCampusFilterBar .campus-pill.active {
+  background: #ffffff !important;
+  color: #006837 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+}
+#publicCampusFilterBar .campus-pill .badge {
+  background: rgba(15, 23, 42, 0.07) !important;
+  color: #475569 !important;
+  font-weight: 700;
+}
+#publicCampusFilterBar .campus-pill.active .badge {
+  background: #dcfce7 !important;
+  color: #065f46 !important;
+}
+
+/* ==========================================================================
+   4. CLEAN CATALOG CARDS (NO CATEGORY STICKERS ON THUMBS, LOW BORDER FATIGUE)
+   ========================================================================== */
 .tenant-card.gf-card {
   display: flex;
   flex-direction: column;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
 }
 .gf-footer {
   margin-top: auto;
+  border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+.gf-tag-pill {
+  border: 0 !important;
+  background: #f1f5f3 !important;
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+.gf-tag-pill.is-emerald {
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+}
+.gf-review-snippet {
+  border: 0 !important;
+  background: #f8faf9 !important;
 }
 .gf-menu-carousel {
   cursor: default;
-  scrollbar-width: thin !important;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: none !important;
+}
+.gf-menu-carousel::-webkit-scrollbar {
+  display: none !important;
+  height: 0 !important;
 }
 .gf-empty-menu {
   padding: 0.75rem 0.9rem;
   border-radius: 10px;
-  border: 1px dashed var(--border-color);
-  background: #f8fafc;
+  background: #f8faf9;
   color: var(--text-secondary);
   font-size: 0.82rem;
 }
@@ -98,35 +238,26 @@
   min-height: 72px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #ecfdf5 0%, #f1f5f9 100%);
+  background: #f1f5f3;
   color: #047857;
 }
 .detail-hero-photo-wrap.is-empty-banner {
   display: none;
 }
-.gf-menu-cat-badge.cat-minuman,
-.menu-card-cat-pill.cat-minuman {
-  background: #0369a1 !important;
-  color: #ffffff !important;
-}
-.gf-menu-cat-badge.cat-snack,
-.menu-card-cat-pill.cat-snack {
-  background: #b45309 !important;
-  color: #ffffff !important;
-}
 .gf-menu-sold-badge {
   position: absolute;
   right: 0.35rem;
   bottom: 0.35rem;
-  padding: 0.12rem 0.45rem;
-  border-radius: 9999px;
-  background: rgba(153, 27, 27, 0.9);
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.82);
   color: #ffffff;
   font-size: 0.68rem;
   font-weight: 700;
 }
 .gf-menu-item.is-habis .gf-menu-img-box img {
-  opacity: 0.6;
+  filter: grayscale(0.75);
+  opacity: 0.62;
 }
 .gf-hours-row,
 .detail-jam-bar {
@@ -160,6 +291,12 @@
 }
 #facilityGrid > #facilitySummaryStrip {
   grid-column: 1 / -1;
+  border: 0 !important;
+  background: #eef3f0 !important;
+}
+.facility-card {
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow: none !important;
 }
 .facility-map-card {
   display: flex;
@@ -169,11 +306,216 @@
   text-decoration: none;
 }
 
-/* Tenant Detail Aspect Bars, Stars, Menu Search & Reviews */
+/* ==========================================================================
+   5. 2-TIER CULINARY LAYOUT ON TENANT DETAIL (FEATURED CARDS + COMPACT HORIZONTAL ROWS)
+   ========================================================================== */
+#detailMenuGrid.menu-grid {
+  display: flex !important;
+  flex-direction: column;
+  gap: 1.75rem !important;
+}
+.menu-tier-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.menu-tier-label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+.menu-tier-featured {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+.menu-featured-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.menu-featured-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #f1f5f3;
+  overflow: hidden;
+}
+.menu-featured-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.menu-featured-badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(4px);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.menu-sold-pill {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: #991b1b;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.menu-featured-body {
+  padding: 0.9rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.35rem;
+}
+.menu-featured-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+.menu-featured-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.menu-featured-footer {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.menu-featured-price {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Tier 2: Compact Horizontal Culinary List */
+.menu-tier-regular {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.menu-row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  min-width: 0;
+}
+.menu-row-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.menu-row-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.menu-row-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.menu-row-desc {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  line-height: 1.42;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.menu-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+.menu-row-price {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.menu-row-dot,
+.menu-row-cat {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.menu-row-thumb {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f3;
+}
+.menu-row-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.menu-sold-inline {
+  padding: 0.1rem 0.45rem;
+  border-radius: 5px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.menu-featured-card.is-habis img,
+.menu-row-card.is-habis img {
+  filter: grayscale(0.85);
+  opacity: 0.55;
+}
+.menu-featured-card.is-habis .menu-featured-title,
+.menu-featured-card.is-habis .menu-featured-price,
+.menu-row-card.is-habis .menu-row-title,
+.menu-row-card.is-habis .menu-row-price {
+  color: #64748b;
+}
+
 #detailMenuGrid > .empty-note {
-  grid-column: 1 / -1;
+  width: 100%;
   text-align: center;
-  background: #f8fafc;
+  background: #f8faf9;
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.5rem 1rem;
@@ -193,6 +535,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.45rem;
+  background: #f8faf9;
 }
 .aspect-box-top {
   display: flex;
@@ -210,7 +553,10 @@
 .aspect-progress-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #059669, #10b981);
+  background: #059669;
+}
+.aspect-box.is-low-aspect .aspect-progress-fill {
+  background: #d97706;
 }
 .review-card-head {
   display: flex;
@@ -228,8 +574,8 @@
 .badge-role-subtle {
   padding: 0.1rem 0.5rem;
   border-radius: 9999px;
-  background: #ecfdf5;
-  color: #065f46;
+  background: #f1f5f3;
+  color: #334155;
   font-size: 0.74rem;
   font-weight: 600;
 }
@@ -245,7 +591,66 @@
   font-weight: 700;
 }
 
-/* Survey Checkboxes, Status Edit Bar, Auth Password Toggle, & Profile Dialog */
+/* ==========================================================================
+   6. MONOCHROME + SEMANTIC ACCENT KPI SYSTEM (DE-AI ADMIN & OWNER PORTAL)
+   ========================================================================== */
+#screen-internal .stat-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+#screen-internal .stat-card .stat-icon {
+  background: #f4f6f5 !important;
+  color: #065f46 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+}
+#screen-internal .stat-card .stat-val {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+#screen-internal .stat-card .stat-label {
+  color: #64748b !important;
+  font-weight: 500 !important;
+}
+/* Aksen Semantik Peringatan (< 4,2) & Kritis (< 3,5) agar langsung tertangkap mata dalam 0,5 detik */
+#screen-internal .is-kpi-warning {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+}
+#screen-internal .is-kpi-warning .stat-icon {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+#screen-internal .is-kpi-warning .stat-val,
+#screen-internal .is-kpi-warning #reportKpiAvg {
+  color: #92400e !important;
+}
+#screen-internal .is-kpi-danger {
+  background: #fef2f2 !important;
+  border-color: #ef4444 !important;
+}
+#screen-internal .is-kpi-danger .stat-icon {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
+}
+#screen-internal .is-kpi-danger .stat-val,
+#screen-internal .is-kpi-danger #reportKpiAvg {
+  color: #991b1b !important;
+}
+#screen-internal .is-kpi-good #reportKpiAvg {
+  color: #047857 !important;
+}
+
+/* ==========================================================================
+   7. SURVEY, AUTH, PROFILE DIALOG, ADMIN SIDEBAR & TABLES
+   ========================================================================== */
 .menu-chip-label {
   min-height: 2.75rem;
 }
@@ -352,9 +757,10 @@
   margin-top: 1.1rem;
 }
 
-/* Admin Sidebar Z-Index Fix, Sidebar Footer, Tables, & Per-Menu Analytics Card */
 #screen-internal .admin-sidebar {
   z-index: 100;
+  top: 0;
+  min-height: 100vh;
 }
 .sidebar-katalog-link {
   margin-bottom: 0.55rem;
@@ -386,11 +792,11 @@
 }
 .menu-analytics-card {
   background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 .report-paper .menu-analytics-card {
   box-shadow: none;
@@ -415,7 +821,9 @@
   font-size: 0.78rem;
 }
 
-/* Tablet & Mobile Responsive Alignment (<= 900px & <= 640px) */
+/* ==========================================================================
+   8. RESPONSIVE BREAKPOINTS (<= 900px TABLET & <= 640px MOBILE)
+   ========================================================================== */
 @media (max-width: 900px) {
   #screen-internal .admin-sidebar {
     position: fixed;
@@ -432,9 +840,11 @@
     margin-left: 0 !important;
   }
   .hero-poster-wrap {
-    height: auto !important;
-    aspect-ratio: 16 / 9;
-    max-height: 360px;
+    aspect-ratio: 2.1 / 1;
+    max-height: 330px;
+  }
+  .menu-tier-regular {
+    grid-template-columns: 1fr;
   }
   #screen-public-tenant-detail .container > div[style*="padding: 2rem"] {
     padding: 1.25rem !important;
@@ -453,15 +863,35 @@
 }
 
 @media (max-width: 640px) {
-  #publicCampusFilterBar.campus-filter-bar {
-    flex-wrap: wrap !important;
-    overflow-x: visible !important;
-    max-width: 100%;
-    gap: 0.4rem !important;
+  .hero-poster-wrap {
+    aspect-ratio: 16 / 9;
+    max-height: 240px;
+    border-radius: 13px !important;
+  }
+  .catalog-search-box {
+    max-width: 100% !important;
+  }
+  .catalog-search-input {
+    height: 48px !important;
   }
   .catalog-select {
-    min-height: 2.75rem;
-    height: 2.75rem;
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+  #publicCampusFilterBar.campus-filter-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    overflow-x: visible !important;
+    gap: 0.3rem !important;
+  }
+  #publicCampusFilterBar .campus-pill {
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.45rem 0.7rem !important;
+  }
+  .menu-tier-featured {
+    grid-template-columns: 1fr;
   }
   #screen-internal .preview-action {
     min-height: 2.35rem;
@@ -469,7 +899,9 @@
   }
 }
 
-/* Print Layout Fixes (QR A5 Tent Card vs A4 Evaluation Report) */
+/* ==========================================================================
+   9. PRINT & REDUCED MOTION
+   ========================================================================== */
 @media print {
   body.qr-print-open #layout-public-wrapper > :is(.site-header, .preview-strip, footer),
   body.qr-print-open .no-print,
