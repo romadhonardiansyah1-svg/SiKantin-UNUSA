@@ -870,6 +870,7 @@
   }
   .catalog-search-box {
     max-width: 100% !important;
+    flex: 0 1 auto !important;
   }
   .catalog-search-input {
     height: 48px !important;
