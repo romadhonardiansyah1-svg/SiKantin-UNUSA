@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { emailPelangganValid } from '../web/auth/domain.js';
-import { filterKatalog, statistik, tujuanSurvei } from '../web/publik/katalog.js';
+import { filterKatalog, hargaMulai, labelKategori, statistik, statusBukaWib, tujuanSurvei } from '../web/publik/katalog.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const daftar = JSON.parse(read('web/publik/katalog-contoh.json'));
@@ -64,4 +64,16 @@ test('kode stand contoh dapat dirujuk lewat slug di layar internal', async () =>
   assert.equal(new Set(Object.values(kodeStand)).size, daftar.length);
   assert.equal(kodeStand['ayam-geprek-juara-unusa'], 'Stand A-02');
   assert.equal(kodeStand['warung-cak-min'], 'Stand B-01');
+});
+
+test('harga mulai, normalisasi kategori, dan status jam operasional WIB akurat', () => {
+  assert.equal(hargaMulai([]), 'Menu sedang disiapkan');
+  assert.equal(hargaMulai([{ harga: 5000, tersedia: false }]), 'Stok habis sementara');
+  assert.match(hargaMulai([{ harga: 5000, tersedia: false }, { harga: 12000, tersedia: true }]), /12\.000/);
+  assert.equal(labelKategori('makanan'), 'Makanan');
+  assert.equal(labelKategori('MINUMAN'), 'Minuman');
+  assert.equal(labelKategori(' snack '), 'Snack');
+  assert.equal(statusBukaWib({ jam_buka: null, jam_tutup: null }), null);
+  assert.equal(statusBukaWib({ jam_buka: '08:00', jam_tutup: '16:00' }, new Date('2026-12-01T10:00:00+07:00')), true);
+  assert.equal(statusBukaWib({ jam_buka: '08:00', jam_tutup: '16:00' }, new Date('2026-12-01T18:30:00+07:00')), false);
 });
