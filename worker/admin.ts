@@ -42,6 +42,11 @@ export async function fotoPublik(env: Env, path: string) {
   } });
 }
 
+async function hapusFotoStorage(env: Env, token: string, daftar: string[]) {
+  if (!daftar.length) return;
+  await supabase(env, folder, { token, method: 'DELETE', data: { prefixes: daftar } }).catch(() => {});
+}
+
 async function simpanPemilik(env: Env, request: Request, token: string, tenant: string) {
   if (request.method === 'DELETE') {
     return json(await rpc(env, 'tautkan_pemilik', { p_tenant: tenant, p_akun: null, p_username: null }, token));
@@ -55,15 +60,29 @@ async function simpanPemilik(env: Env, request: Request, token: string, tenant: 
       || typeof sandi !== 'string' || sandi.length < 8 || sandi.length > 72) {
     throw new HttpError(422, 'Periksa nama pengguna, domain email dan kata sandi 8–72 karakter.');
   }
-  const akun = await supabase<{ id: string }>(env, '/auth/v1/admin/users', { rahasia: true, data: {
-    email, password: sandi, email_confirm: true, app_metadata: { sikantin_staf: true }
-  } });
+  const akunLama = await supabase<string | null>(env, '/rest/v1/rpc/sikantin_akun_pemilik_lama', {
+    data: { p_email: email }, rahasia: true
+  });
+  let idAkun = akunLama;
+  let baruDibuat = false;
+  if (idAkun) {
+    await supabase(env, '/auth/v1/admin/users/' + idAkun, {
+      rahasia: true, method: 'PUT',
+      data: { password: sandi, email_confirm: true, app_metadata: { sikantin_staf: true } }
+    });
+  } else {
+    const akun = await supabase<{ id: string }>(env, '/auth/v1/admin/users', { rahasia: true, data: {
+      email, password: sandi, email_confirm: true, app_metadata: { sikantin_staf: true }
+    } });
+    idAkun = akun.id;
+    baruDibuat = true;
+  }
   try {
-    await rpc(env, 'tautkan_pemilik', { p_tenant: tenant, p_akun: akun.id, p_username: username }, token);
+    await rpc(env, 'tautkan_pemilik', { p_tenant: tenant, p_akun: idAkun, p_username: username }, token);
   } catch (error) {
-    // Hapus akun baru hanya ketika database pasti menolak penautan.
-    if (error instanceof HttpError && error.status < 500) {
-      await supabase(env, '/auth/v1/admin/users/' + akun.id, { rahasia: true, method: 'DELETE' });
+    // Hapus akun baru hanya ketika akun baru dibuat pada permintaan ini dan DB menolak penautan.
+    if (baruDibuat && error instanceof HttpError && error.status < 500) {
+      await supabase(env, '/auth/v1/admin/users/' + idAkun, { rahasia: true, method: 'DELETE' });
     }
     throw error;
   }
@@ -87,9 +106,13 @@ export async function pengelola(env: Env, request: Request, token: string, bagia
     const hapus = request.method === 'DELETE';
     const aktif = hapus ? null : (await bacaJson(request)).aktif;
     if (!hapus && typeof aktif !== 'boolean') throw new HttpError(422, 'Status aktif tidak valid.');
+    const lama = hapus && ['tenant', 'menu'].includes(bagian)
+      ? await rpc<string[]>(env, 'foto_lama', { p_modul: bagian, p_id: id, p_posisi: bagian === 'tenant' ? -1 : null }, token)
+      : [];
     await rpc(env, 'kelola_master', {
       p_modul: bagian, p_id: id, p_aksi: hapus ? 'hapus' : aktif ? 'aktifkan' : 'arsipkan'
     }, token);
+    if (lama.length) await hapusFotoStorage(env, token, lama);
     return json({ berhasil: true });
   }
   if (!(request.method === 'POST' && !id) && !(request.method === 'PUT' && id)) {
@@ -108,23 +131,34 @@ export async function pengelola(env: Env, request: Request, token: string, bagia
   }
   delete data.foto;
   let namaFoto;
+  let fotoSebelumnya: string[] = [];
   if (file?.size) {
     if (!['menu','tenant','slide'].includes(bagian)) throw new HttpError(422, 'Bagian ini tidak memerlukan foto.');
     if (file.size > batasFoto) throw new HttpError(413, 'Foto maksimal 2 MB.');
     const bytes = new Uint8Array(await file.arrayBuffer());
     const ekstensi = jenisFoto(bytes);
     if (file.type !== format[ekstensi]) throw new HttpError(422, 'Format berkas foto tidak sesuai.');
+    if (slide || id) {
+      fotoSebelumnya = await rpc<string[]>(env, 'foto_lama', {
+        p_modul: slide ? 'slide' : bagian, p_id: id || null, p_posisi: slide ? Number(posisi) : null
+      }, token);
+    }
     namaFoto = crypto.randomUUID() + '.' + ekstensi;
     await supabase(env, folder + '/' + namaFoto, { body: bytes, tipe: format[ekstensi], token });
     data.foto = '/foto/' + namaFoto;
   }
   try {
-    if (slide) return json(await rpc(env, 'simpan_slide', { p_posisi: posisi, p_foto: data.foto, p_alt: alt }, token));
+    if (slide) {
+      const hasilSlide = await rpc(env, 'simpan_slide', { p_posisi: posisi, p_foto: data.foto, p_alt: alt }, token);
+      if (fotoSebelumnya.length) await hapusFotoStorage(env, token, fotoSebelumnya);
+      return json(hasilSlide);
+    }
     const hasil = await rpc(env, 'simpan', { p_modul: bagian, p_id: id || null, p_data: data }, token);
+    if (fotoSebelumnya.length) await hapusFotoStorage(env, token, fotoSebelumnya);
     return json({ id: hasil }, id ? 200 : 201);
   } catch (error) {
     if (namaFoto && error instanceof HttpError && error.status < 500) {
-      await supabase(env, folder, { token, method: 'DELETE', data: { prefixes: [namaFoto] } });
+      await hapusFotoStorage(env, token, [namaFoto]);
     }
     throw error;
   }

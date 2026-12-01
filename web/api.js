@@ -1,10 +1,19 @@
 import { mulaiMuat } from './muat.js';
 
 export class ApiError extends Error {
-  constructor(status, pesan) {
+  constructor(status, pesan, kode = '') {
     super(pesan);
     this.status = status;
+    this.kode = kode;
   }
+}
+
+function bersihkanPenandaSesi() {
+  document.cookie = 'sikantin_ada=; Path=/; Max-Age=0; SameSite=Lax';
+}
+
+export function adaPenandaSesi() {
+  return /(?:^|;\s*)sikantin_ada=1(?:;|$)/.test(document.cookie);
 }
 
 async function permintaan(path, method, data) {
@@ -21,7 +30,7 @@ async function permintaan(path, method, data) {
       throw new ApiError(respons.ok ? 502 : respons.status, 'Layanan belum dapat dihubungi. Coba lagi.');
     }
     const hasil = await respons.json();
-    if (!respons.ok) throw new ApiError(respons.status, hasil.pesan || 'Permintaan belum berhasil.');
+    if (!respons.ok) throw new ApiError(respons.status, hasil.pesan || 'Permintaan belum berhasil.', hasil.kode || '');
     return hasil;
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -38,7 +47,12 @@ export async function api(path, { method = 'GET', data, sesi = true } = {}) {
   catch (error) {
     if (!sesi || error.status !== 401) throw error;
     refresh ??= permintaan('/auth/refresh', 'POST').finally(() => { refresh = undefined; });
-    await refresh;
+    try {
+      await refresh;
+    } catch (err) {
+      if ([401, 403].includes(err.status)) bersihkanPenandaSesi();
+      throw err;
+    }
     return permintaan(path, method, data);
   }
 }
@@ -56,22 +70,29 @@ let cekSesi;
 export function catatSesi(profil) {
   cekSesi = undefined;
   profilAktif = profil;
+  if (!profil) bersihkanPenandaSesi();
   document.dispatchEvent(new Event('sesi-berubah'));
 }
 
 export function sesiAktif() {
   if (cekSesi) return cekSesi;
-  const permintaan = api('/auth/sesi').catch(error => {
-    if ([401,403].includes(error.status)) return null;
+  if (!profilAktif && !adaPenandaSesi()) {
+    return Promise.resolve(null);
+  }
+  const jalankanCek = api('/auth/sesi').catch(error => {
+    if ([401, 403].includes(error.status)) {
+      bersihkanPenandaSesi();
+      return null;
+    }
     throw error;
   }).then(profil => {
-    if (cekSesi === permintaan) catatSesi(profil);
+    if (cekSesi === jalankanCek) catatSesi(profil);
     return profilAktif;
   }).finally(() => {
-    if (cekSesi === permintaan) cekSesi = undefined;
+    if (cekSesi === jalankanCek) cekSesi = undefined;
   });
-  cekSesi = permintaan;
-  return permintaan;
+  cekSesi = jalankanCek;
+  return jalankanCek;
 }
 
 export const navigasi = tujuan => document.dispatchEvent(new CustomEvent('navigasi', { detail: tujuan }));

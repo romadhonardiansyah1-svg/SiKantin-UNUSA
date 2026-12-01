@@ -3,13 +3,14 @@ import { api, keluar, segarkanKatalog } from '../api.js';
 const id = nama => document.getElementById(nama);
 export function pilih(key, daftar, label, semua) {
   const el = id(key);
+  if (!el) return;
   el.replaceChildren(...(semua !== undefined ? [new Option(semua, '')] : []),
     ...daftar.map(x => new Option(label(x), x.id)));
 }
 export function tombol(label, klik) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'btn btn-outline preview-action';
+  b.className = 'btn btn-outline preview-action' + (label === 'Hapus' ? ' btn-hapus-baris' : '');
   b.style.whiteSpace = 'nowrap';
   b.textContent = label;
   b.addEventListener('click', () => klik(b));
@@ -51,20 +52,28 @@ export async function jalankan(button, status, aksi) {
 }
 export function pasangKeluar(link) {
   if (!link) return;
+  const diSidebar = Boolean(link.closest('.admin-sidebar'));
   const status = pesanDi(link.parentElement);
   const tombolKeluar = tombol('Keluar', button => jalankan(button, status, keluar));
   tombolKeluar.className = link.className;
+  if (diSidebar) {
+    const katalogLink = document.createElement('a');
+    katalogLink.href = '/';
+    katalogLink.className = 'btn btn-outline btn-block sidebar-katalog-link';
+    katalogLink.textContent = '← Buka Katalog Publik';
+    link.before(katalogLink);
+  }
   link.replaceWith(tombolKeluar);
 }
 export const admin = modul => api('/admin/' + modul);
-export function simpan(modul, id, data, foto) {
+export function simpan(modul, idData, data, foto) {
   if (foto?.size) {
     const body = new FormData();
     body.set('data', JSON.stringify(data));
     body.set('foto', foto);
     data = body;
   }
-  return api('/admin/' + modul + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', data });
+  return api('/admin/' + modul + (idData ? '/' + idData : ''), { method: idData ? 'PUT' : 'POST', data });
 }
 
 export function filterStatus(key, gambar, signal) {
@@ -97,11 +106,14 @@ export function konfirmasiHapus(pemicu, judul, pesan, hapus) {
   batal.autofocus = true;
   const setuju = tombol('Hapus sekarang', () => dialog.close('hapus'));
   setuju.classList.replace('btn-outline', 'btn-danger');
+  setuju.classList.remove('btn-hapus-baris');
   dialog.append(judulDialog, keterangan, kelompok(batal, setuju));
   pemicu.after(dialog);
   dialog.addEventListener('close', () => {
+    const jadiHapus = dialog.returnValue === 'hapus';
     dialog.remove();
-    if (dialog.returnValue === 'hapus') hapus();
+    if (jadiHapus) hapus();
+    else pemicu?.focus?.();
   }, { once: true });
   dialog.showModal();
 }
@@ -143,13 +155,14 @@ export const val = key => id(key)?.value || '';
 export function isiForm(bidang, data) {
   for (const [key, nama] of Object.entries(bidang)) {
     const input = id(key);
+    if (!input) continue;
     input.disabled = false;
     if (input.type === 'checkbox') input.checked = data[nama] === undefined ? input.defaultChecked : data[nama];
     else if (data[nama] != null) input.value = data[nama];
   }
 }
 export function dataForm(bidang) {
-  return Object.fromEntries(Object.entries(bidang).map(([key,nama]) => {
+  return Object.fromEntries(Object.entries(bidang).map(([key, nama]) => {
     const input = id(key);
     return [nama, input.type === 'checkbox' ? input.checked : input.value.trim()];
   }));

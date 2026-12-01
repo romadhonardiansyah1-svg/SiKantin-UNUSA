@@ -1,8 +1,7 @@
-.poster-control { display: none; }
-
 #previewStatus:not([data-siap]),
 #konten[data-muat] > section { display: none !important; }
 
+/* Skeleton Shimmer */
 .muat-halaman { padding-block: 1.2rem 2rem; }
 .muat-pesan { color: var(--text-secondary); font-size: .875rem; margin-bottom: .8rem; }
 .muat-halaman > * + * { margin-top: .85rem; }
@@ -32,6 +31,461 @@
 
 @media (min-width: 901px) {
   .muat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Hero Poster Controls & Pagination Dots */
+.poster-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.poster-dots {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.65rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(6, 78, 59, 0.72);
+}
+.poster-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border-radius: 9999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: width 0.18s ease, background-color 0.18s ease;
+}
+.poster-dot.active {
+  width: 1.25rem;
+  background: #ffffff;
+}
+
+/* Catalog Cards, Placeholders, Live Open Badge, & WCAG AA Category Contrast */
+.tenant-card.gf-card {
+  display: flex;
+  flex-direction: column;
+}
+.gf-footer {
+  margin-top: auto;
+}
+.gf-menu-carousel {
+  cursor: default;
+  scrollbar-width: thin !important;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.gf-empty-menu {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-color);
+  background: #f8fafc;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+.foto-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 72px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f1f5f9 100%);
+  color: #047857;
+}
+.detail-hero-photo-wrap.is-empty-banner {
+  display: none;
+}
+.gf-menu-cat-badge.cat-minuman,
+.menu-card-cat-pill.cat-minuman {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+}
+.gf-menu-cat-badge.cat-snack,
+.menu-card-cat-pill.cat-snack {
+  background: #b45309 !important;
+  color: #ffffff !important;
+}
+.gf-menu-sold-badge {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 9999px;
+  background: rgba(153, 27, 27, 0.9);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.gf-menu-item.is-habis .gf-menu-img-box img {
+  opacity: 0.6;
+}
+.gf-hours-row,
+.detail-jam-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.gf-open-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.gf-open-pill.is-open {
+  background: #dcfce7;
+  color: #166534;
+}
+.gf-open-pill.is-closed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Compact Campus Facility + Maps Grid */
+#facilityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+#facilityGrid > #facilitySummaryStrip {
+  grid-column: 1 / -1;
+}
+.facility-map-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+/* Tenant Detail Aspect Bars, Stars, Menu Search & Reviews */
+#detailMenuGrid > .empty-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1rem;
+}
+.detail-menu-search-wrap {
+  margin-bottom: 0.85rem;
+  max-width: 24rem;
+}
+#detailAvgScore.is-empty-score {
+  font-size: 1.15rem !important;
+  line-height: 1.35;
+  display: inline-block;
+}
+.star-filled { color: #d97706; }
+.star-empty { color: #cbd5e1; }
+.aspect-box.aspect-box-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+.aspect-box-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.aspect-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.aspect-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #059669, #10b981);
+}
+.review-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+}
+.review-card-author {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.badge-role-subtle {
+  padding: 0.1rem 0.5rem;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.review-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.review-card-score {
+  color: #b45309;
+  font-weight: 700;
+}
+
+/* Survey Checkboxes, Status Edit Bar, Auth Password Toggle, & Profile Dialog */
+.menu-chip-label {
+  min-height: 2.75rem;
+}
+.review-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0 !important;
+}
+.review-status-edit-btn {
+  padding: 0.35rem 0.75rem;
+  min-height: 2.25rem;
+  font-size: 0.82rem;
+}
+.custom-question-card {
+  margin-bottom: 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+}
+.password-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-field-wrap .form-control {
+  padding-right: 4.5rem;
+}
+.password-toggle-btn {
+  position: absolute;
+  right: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  min-height: 2rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.password-toggle-btn:hover {
+  color: var(--unusa-green);
+  border-color: var(--unusa-green);
+}
+.auth-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.65rem 0 1rem;
+  font-size: 0.84rem;
+}
+.auth-forgot-row a,
+.auth-switch-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--unusa-green);
+  font-weight: 600;
+}
+.auth-switch-row {
+  text-align: center;
+  margin-top: 0.85rem;
+  font-size: 0.86rem;
+}
+.nav-user-chip {
+  font-weight: 600;
+  color: var(--unusa-green);
+  border: 1px solid var(--unusa-emerald-border, #a7f3d0);
+  background: #f0fdf4;
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profil-dialog {
+  width: min(26rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.35rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-md);
+}
+.profil-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+.profil-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+.profil-dialog-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.profil-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+/* Admin Sidebar Z-Index Fix, Sidebar Footer, Tables, & Per-Menu Analytics Card */
+#screen-internal .admin-sidebar {
+  z-index: 100;
+}
+.sidebar-katalog-link {
+  margin-bottom: 0.55rem;
+  font-size: 0.8rem;
+  padding: 0.5rem;
+  color: #ecfdf5 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.sidebar-katalog-link:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+#screen-internal .data-table td {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#screen-internal .btn-hapus-baris {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff5f5;
+}
+#screen-internal .btn-hapus-baris:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+.crud-drawer-close-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.menu-analytics-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+.report-paper .menu-analytics-card {
+  box-shadow: none;
+  padding: 0;
+  border: 0;
+  margin-bottom: 2.25rem;
+}
+.menu-analytics-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem;
+}
+.menu-analytics-sub {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+#evaluationReportTable th,
+#evaluationReportTable td {
+  padding: 0.5rem 0.45rem;
+  font-size: 0.78rem;
+}
+
+/* Tablet & Mobile Responsive Alignment (<= 900px & <= 640px) */
+@media (max-width: 900px) {
+  #screen-internal .admin-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: 100dvh;
+    transform: translateX(-100%);
+  }
+  #screen-internal .admin-sidebar.open {
+    transform: translateX(0);
+  }
+  #screen-internal .admin-main {
+    margin-left: 0 !important;
+  }
+  .hero-poster-wrap {
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    max-height: 360px;
+  }
+  #screen-public-tenant-detail .container > div[style*="padding: 2rem"] {
+    padding: 1.25rem !important;
+    gap: 1.25rem !important;
+  }
+  #screen-public-tenant-detail div[style*="flex: 0 0 280px"] {
+    flex: 1 1 100% !important;
+  }
+  #evaluationReportTable th:nth-child(2),
+  #evaluationReportTable td:nth-child(2) {
+    position: sticky;
+    left: 0;
+    background: #ffffff;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  #publicCampusFilterBar.campus-filter-bar {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    max-width: 100%;
+    gap: 0.4rem !important;
+  }
+  .catalog-select {
+    min-height: 2.75rem;
+    height: 2.75rem;
+  }
+  #screen-internal .preview-action {
+    min-height: 2.35rem;
+    padding: 0.4rem 0.65rem;
+  }
+}
+
+/* Print Layout Fixes (QR A5 Tent Card vs A4 Evaluation Report) */
+@media print {
+  body.qr-print-open #layout-public-wrapper > :is(.site-header, .preview-strip, footer),
+  body.qr-print-open .no-print,
+  body.qr-print-open #screen-admin-qr-print > .container > div:first-child {
+    display: none !important;
+  }
+  body.qr-print-open .qr-print-card {
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+  #evaluationReportTable th,
+  #evaluationReportTable td {
+    padding: 0.32rem 0.28rem !important;
+    font-size: 0.68rem !important;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

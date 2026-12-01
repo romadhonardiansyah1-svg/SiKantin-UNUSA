@@ -64,6 +64,11 @@ export default {
         headers.set('Cache-Control', 'no-store');
         return new Response(halaman.body, { status: 404, headers });
       }
+      if (url.pathname === '/robots.txt' && request.method === 'GET') {
+        return new Response('User-agent: *\nDisallow: /admin\nDisallow: /pemilik\nDisallow: /api/\n', {
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
+        });
+      }
       return env.ASSETS.fetch(request);
     } catch (error) {
       if (error instanceof HttpError) return json({ pesan: error.message }, error.status);

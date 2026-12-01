@@ -21,7 +21,7 @@ await mkdir(hasil, { recursive: true });
 
 const authStatus = execFileSync('docker', ['exec', db, 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc',
   "select count(*) from supabase_migrations.schema_migrations"], { encoding: 'utf8' });
-assert.equal(Number(authStatus.trim()), 11);
+assert.equal(Number(authStatus.trim()), 12);
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 async function http(ctx, path, status = 200, method = 'GET', data) {
@@ -91,10 +91,11 @@ try {
     token: tokenKonfirmasi, type: 'signup', redirect_to: tujuanKonfirmasi.href
   });
   await adminPage.goto(tautanBawaan.href);
-  await adminPage.waitForURL(url('/masuk'));
-  await http(adminPage.context(), '/api/auth/sesi', 401);
+  await adminPage.waitForURL(url('/'));
+  assert.equal((await http(adminPage.context(), '/api/auth/sesi')).peran, 'pelanggan');
+  await http(adminPage.context(), '/api/auth/keluar', 200, 'POST');
   await adminPage.goto(tautanBawaan.href);
-  await adminPage.getByText(/Tautan konfirmasi kedaluwarsa atau sudah digunakan/).waitFor();
+  await adminPage.getByText(/Tautan konfirmasi/).waitFor();
   execFileSync('docker', ['exec', db, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
     "insert into sikantin_private.profil(id, peran, username) select id, 'admin', 'admin_" + waktu +
     "' from auth.users where email = '" + emailAdmin + "' and email_confirmed_at is not null"], { stdio: 'pipe' });
@@ -306,11 +307,13 @@ try {
 
   const hp = await browser.newPage({ viewport: { width: 390, height: 860 }, isMobile: true, hasTouch: true });
   await hp.goto(link);
-  await hp.waitForURL(/\/daftar\?kembali=/);
+  await hp.waitForURL(/\/masuk\?kembali=/);
+  await hp.getByRole('link', { name: 'Daftar sekarang' }).click();
+  await hp.waitForURL(/\/daftar\?baru=1&kembali=/);
   await hp.locator('#authRegName').fill('Pelanggan Uji');
   await hp.locator('#authRegEmail').fill(email('pelanggan','student.unusa.ac.id'));
   await hp.locator('#authRegPassword').fill(sandi);
-  await hp.locator('#authRegStatus').selectOption('Dosen');
+  await hp.locator('#authRegStatus').selectOption('Mahasiswa');
   const daftarSekarang = hp.getByRole('button',{name:'Daftar Sekarang',exact:true});
   await daftarSekarang.click();
   const pemberitahuan = hp.getByRole('dialog', { name: 'Pendaftaran diterima' });
@@ -322,12 +325,21 @@ try {
   const emailPelanggan = email('pelanggan','student.unusa.ac.id');
   const alias = emailPelanggan.split('@')[0];
   await hp.goto(await tautanKonfirmasi(emailPelanggan));
-  await hp.getByRole('button',{name:'Konfirmasi email',exact:true}).waitFor();
-  await hp.reload();
-  await hp.getByRole('button',{name:'Konfirmasi email',exact:true}).click();
-  await hp.waitForURL(url('/masuk?kembali=' + encodeURIComponent('/tenant/' + slug + '/survei') + '&konfirmasi=berhasil'));
-  await hp.getByText('Email sudah terkonfirmasi. Masuk untuk melanjutkan.').waitFor();
-  await http(hp.context(), '/api/auth/sesi', 401);
+  await hp.waitForURL(url('/tenant/' + slug + '/survei'));
+  await hp.locator('#screen-public-review:not([hidden])').waitFor();
+  assert.equal((await http(hp.context(), '/api/auth/sesi')).status, 'Mahasiswa');
+  assert.equal(await hp.locator('#reviewStatusAkun').textContent(), 'Mahasiswa');
+  await hp.getByRole('button', { name: 'Ubah status', exact: true }).click();
+  const dialogProfil = hp.locator('#dialogProfilPelanggan');
+  await dialogProfil.waitFor();
+  await dialogProfil.locator('#profilStatusSelect').selectOption('Dosen');
+  await dialogProfil.getByRole('button', { name: 'Simpan Perubahan' }).click();
+  await dialogProfil.waitFor({ state: 'detached' });
+  assert.equal(await hp.locator('#reviewStatusAkun').textContent(), 'Dosen');
+  assert.equal((await http(hp.context(), '/api/auth/sesi')).status, 'Dosen');
+  await http(hp.context(), '/api/auth/keluar', 200, 'POST');
+  await hp.goto(link);
+  await hp.waitForURL(/\/masuk\?kembali=/);
   await hp.locator('#authLoginIdentifier').fill(emailPelanggan);
   await hp.locator('#authLoginPassword').fill(sandi);
   await hp.getByRole('button', { name: 'Masuk', exact: true }).click();
@@ -352,12 +364,13 @@ try {
   const sebelumModerasi = (await http(anonim,'/api/katalog')).tenant.find(t => t.slug === slug);
   assert.deepEqual(sebelumModerasi.statistik, { jumlah:1,nilai:4,aspek:[4,4,4,4,4] });
   assert.equal(sebelumModerasi.ulasan[0].komentar, 'Masukan uji ' + waktu);
-  assert.equal(sebelumModerasi.ulasan[0].nama_pengulas, alias);
+  assert.equal(sebelumModerasi.ulasan[0].nama_pengulas, 'Pelanggan Uji');
   assert.ok(!JSON.stringify(sebelumModerasi).includes(emailPelanggan));
+  assert.ok(!JSON.stringify(sebelumModerasi).includes(alias));
   await hp.locator('#reviewSuccessBackTenantBtn').click();
   await hp.locator('#detailAvgScore').waitFor();
   await hp.locator('#detailReviewsList').getByText('Masukan uji ' + waktu).waitFor();
-  await hp.locator('#detailReviewsList').getByText(alias, { exact: true }).waitFor();
+  await hp.locator('#detailReviewsList').getByText('Pelanggan Uji', { exact: true }).waitFor();
   await hp.getByText('Jam buka 08.00–16.00 WIB', { exact: true }).waitFor();
   assert.equal(await hp.locator('#detailAvgScore').textContent(), '4,0');
   await http(hp.context(),'/api/laporan',403);
@@ -413,7 +426,9 @@ try {
   assert.equal(await p1.locator('#screen-tenant-dashboard .badge-campus').textContent(),'Kampus A UNUSA');
   assert.equal(await p1.locator('#tenantKpiReviews').textContent(),'1');
   await p1.getByText('Jam buka 08.00–16.00 WIB', { exact: true }).waitFor();
-  await p1.locator('#tenantPortalReviewsList').getByText(alias, { exact: false }).waitFor();
+  await p1.locator('#tenantPortalReviewsList').getByText('Pelanggan Uji', { exact: false }).waitFor();
+  await p1.locator('#tenantMenuRatingsBody').getByText('Nasi Uji').waitFor();
+  assert.ok(await p1.locator('#tenantFilterPeriod').isVisible());
   assert.ok(await p1.locator('#tenantAspectChart').isVisible());
   assert.ok(await p1.locator('#tenantPeakChart').isVisible());
   await p1.getByRole('link', { name: /Buka Katalog Publik/ }).click();
@@ -441,6 +456,7 @@ try {
   await (await file).saveAs(xlsx);
   const sheet = strFromU8(unzipSync(await readFile(xlsx))['xl/worksheets/sheet1.xml']);
   assert.ok(sheet.includes(namaTenant) && sheet.includes('Masukan uji ' + waktu));
+  assert.ok(sheet.includes('Dosen') && !sheet.includes('<t xml:space="preserve">tayang</t>'));
   assert.match(sheet, /<c r="B5"><v>4<\/v><\/c>/);
   await adminPage.pdf({ path:fileURLToPath(new URL('laporan.pdf',hasil)), printBackground:true, preferCSSPageSize:true });
   await adminPage.screenshot({ path: fileURLToPath(new URL('laporan-1440.png',hasil)) });
@@ -451,6 +467,11 @@ try {
   assert.equal((await http(admin,'/api/laporan?bulan=12&tenant=' + tenant.id)).statistik.jumlah,1);
   await http(admin, '/api/admin/ulasan/' + idUlasan, 200, 'PUT', { status: 'sembunyi' });
   assert.equal((await http(anonim, '/api/katalog')).tenant.find(t => t.slug === slug).statistik.nilai, null);
+  await http(admin,'/api/admin/pemilik/' + tenant.id,200,'DELETE');
+  await http(p1.context(),'/api/laporan',403);
+  await http(admin,'/api/admin/pemilik/' + tenant.id,201,'POST',{
+    username: 'pemilik_' + waktu, email: email('pemilik'), sandi
+  });
   await http(admin,'/api/admin/pemilik/' + tenant.id,200,'DELETE');
   await http(p1.context(),'/api/laporan',403);
   console.log('Laporan · dua pemilik terisolasi, filter periode, pencabutan akses, XLSX, dan cetak PDF lulus.');
@@ -473,7 +494,31 @@ try {
   await menuPonsel.click();
   await drawer.getByRole('link', { name: 'Masuk / Daftar' }).waitFor();
   assert.equal(hp.url(), url('/'));
-  console.log('Katalog · halaman awal dan navigasi pelanggan desktop serta ponsel lulus.');
+
+  await hp.goto(url('/masuk'));
+  await hp.getByRole('link', { name: 'Lupa kata sandi?' }).click();
+  await hp.locator('#authRecoverEmail').fill(emailPelanggan);
+  await hp.getByRole('button', { name: 'Kirim Tautan Pemulihan' }).click();
+  await hp.getByText(/tautan pemulihan kata sandi telah dikirim/i).waitFor();
+  let tautanPemulihan = '';
+  for (let i = 0; i < 30 && !tautanPemulihan; i++) {
+    const r = await fetch('http://127.0.0.1:54324/api/v1/messages');
+    const { messages = [] } = await r.json();
+    const surat = messages.find(m => m.Subject === 'Pemulihan kata sandi SiKantin UNUSA' && m.To.some(t => t.Address === emailPelanggan));
+    if (surat) {
+      const { HTML } = await (await fetch('http://127.0.0.1:54324/api/v1/message/' + surat.ID)).json();
+      tautanPemulihan = HTML.match(/href="([^"]*)"/)?.[1].replaceAll('&amp;', '&') || '';
+    } else await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  assert.ok(tautanPemulihan, 'Email pemulihan kata sandi diterima di SMTP lokal.');
+  const sandiBaru = sandi + '-Baru';
+  await hp.goto(tautanPemulihan);
+  await hp.locator('#authNewPassword').fill(sandiBaru);
+  await hp.locator('#authConfirmPassword').fill(sandiBaru);
+  await hp.getByRole('button', { name: 'Simpan Kata Sandi & Masuk' }).click();
+  await hp.waitForURL(url('/'));
+  assert.equal((await http(hp.context(), '/api/auth/sesi')).peran, 'pelanggan');
+  console.log('Katalog & Pemulihan · halaman awal, navigasi pelanggan, dan lupa kata sandi lulus.');
 } finally {
   await browser.close();
 }

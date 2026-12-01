@@ -1,5 +1,6 @@
 import { detailUrl, kunciAspek, skor } from './katalog.js';
 import { api, navigasi, profilAktif, segarkanKatalog } from '../api.js';
+import { bukaDialogProfil } from '../auth/navigasi.js';
 
 const id = nama => document.getElementById(nama);
 const form = id('publicReviewForm');
@@ -10,12 +11,35 @@ const tambahan = id('customSurveyQuestionsContainer');
 const tombol = form.querySelector('button[type="submit"]');
 const notice = id('reviewNotice');
 const pilihanStatus = form.querySelector('[name="customer_type"]').closest('label').parentElement;
-const statusAkun = document.createElement('p');
+
+const barisStatus = document.createElement('div');
+barisStatus.className = 'status-note review-status-bar';
+barisStatus.hidden = true;
+const statusAkun = document.createElement('span');
 statusAkun.id = 'reviewStatusAkun';
-statusAkun.className = 'status-note';
-statusAkun.style.margin = '0';
-statusAkun.hidden = true;
-pilihanStatus.before(statusAkun);
+statusAkun.style.fontWeight = '700';
+const ubahStatusBtn = document.createElement('button');
+ubahStatusBtn.type = 'button';
+ubahStatusBtn.className = 'btn btn-outline review-status-edit-btn';
+ubahStatusBtn.textContent = 'Ubah status';
+ubahStatusBtn.addEventListener('click', () => bukaDialogProfil(ubahStatusBtn));
+barisStatus.append(statusAkun, ubahStatusBtn);
+pilihanStatus.before(barisStatus);
+
+document.addEventListener('sesi-berubah', () => {
+  if (profilAktif?.status) statusAkun.textContent = profilAktif.status;
+});
+
+const jaminan = form.querySelector('.antispam-assurance');
+if (jaminan && !jaminan.textContent.trim()) {
+  const teksJaminan = document.createElement('span');
+  teksJaminan.textContent = 'Ulasan terhubung ke akun terverifikasi UNUSA agar penilaian kantin tetap jujur dan akurat.';
+  jaminan.append(teksJaminan);
+}
+
+const penyebutSukses = id('reviewSuccessScore')?.nextElementSibling;
+if (penyebutSukses) penyebutSukses.textContent = '/ 5,0';
+
 let stand = null;
 let ringkasan = null;
 let pertanyaan = null;
@@ -48,11 +72,11 @@ function gambarPertanyaan(daftar) {
       continue;
     }
     const group = document.createElement('div');
-    group.className = 'status-note';
-    const label = document.createElement('label');
-    label.className = 'form-label';
-    label.htmlFor = key;
-    label.textContent = q.teks + (q.wajib ? ' *' : '');
+    group.className = 'status-note custom-question-card';
+    const labelEl = document.createElement('label');
+    labelEl.className = 'form-label';
+    labelEl.htmlFor = key;
+    labelEl.textContent = (q.label ? q.label + ' — ' : '') + q.teks + (q.wajib ? ' *' : '');
     const kontrol = document.createElement(q.tipe === 'text' ? 'textarea' : 'select');
     kontrol.className = 'form-control';
     kontrol.id = kontrol.name = key;
@@ -63,7 +87,7 @@ function gambarPertanyaan(daftar) {
     } else {
       kontrol.append(new Option('Pilih jawaban', ''), new Option('Ya', 'ya'), new Option('Tidak', 'tidak'));
     }
-    group.append(label, kontrol);
+    group.append(labelEl, kontrol);
     tambahan.append(group);
   }
 }
@@ -77,28 +101,35 @@ export function bukaSurvei(t, daftar = null) {
     tempat.replaceChildren();
     for (const menu of t.menu) {
       const pembungkus = document.createElement('label');
-      pembungkus.className = 'menu-chip';
+      pembungkus.className = 'menu-chip-label menu-chip';
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.name = 'menu';
       input.value = menu.id || menu.nama;
-      const teks = document.createElement('span');
-      teks.textContent = menu.nama;
-      pembungkus.append(input, teks);
+      const teksMenu = document.createElement('span');
+      teksMenu.textContent = menu.nama + (menu.tersedia === false ? ' (Habis)' : '');
+      pembungkus.append(input, teksMenu);
       tempat.append(pembungkus);
     }
-    if (!t.menu.length) tempat.textContent = 'Belum ada menu yang dapat dipilih.';
+    if (!t.menu.length) tempat.textContent = 'Daftar menu sedang disiapkan; Anda tetap dapat menilai layanan stand ini.';
   }
   pertanyaan = daftar;
   stand = t;
   pilihanStatus.hidden = Boolean(daftar);
-  statusAkun.hidden = !daftar;
+  barisStatus.hidden = !daftar;
   statusAkun.textContent = profilAktif?.status ?? 'Pengunjung';
   tombol.textContent = daftar ? 'Kirim ulasan' : 'Lihat ringkasan pratinjau';
   pesan(daftar ? '' : 'Simulasi survei. Isian hanya tampil di perangkat ini.');
+  const tombolBatal = id('screen-public-review').querySelector('[data-detail-link]');
+  if (!daftar && id('previewStatus').hidden) {
+    tombolBatal.href = '/';
+    tombolBatal.textContent = '← Batalkan & Kembali ke Katalog';
+  } else {
+    tombolBatal.href = detailUrl(t);
+    tombolBatal.textContent = '← Batalkan & Kembali ke Profil Tenant';
+  }
   id('reviewFormCampusBadge').textContent = 'Kampus ' + t.kampus + ' UNUSA';
   id('reviewFormTenantName').textContent = t.nama;
-  id('screen-public-review').querySelector('[data-detail-link]').href = detailUrl(t);
 }
 
 form.addEventListener('change', event => {
@@ -149,7 +180,13 @@ export function hasilSurvei(t, pratinjau) {
   id('reviewSuccessScore').textContent = ringkasan.nilai == null ? '—' : skor(ringkasan.nilai);
   id('reviewSuccessStars').textContent = ringkasan.nilai == null ? '' : '★'.repeat(Math.round(ringkasan.nilai));
   id('screen-public-review-success').querySelector('h1').textContent = pratinjau ? 'Ringkasan Simulasi' : 'Ulasan terkirim';
-  id('reviewSuccessBackTenantBtn').textContent = 'Lihat ' + t.nama;
-  id('screen-public-review-success').querySelector('[data-detail-link]').href = detailUrl(t);
+  const kembaliBtn = id('reviewSuccessBackTenantBtn');
+  if (pratinjau && id('previewStatus').hidden) {
+    kembaliBtn.textContent = 'Kembali ke Katalog';
+    kembaliBtn.href = '/';
+  } else {
+    kembaliBtn.textContent = 'Lihat ' + t.nama;
+    kembaliBtn.href = detailUrl(t);
+  }
   return true;
 }

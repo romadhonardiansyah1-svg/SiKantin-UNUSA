@@ -70,7 +70,8 @@ try {
     await page.goto(origin);
     assert.equal(new URL(page.url()).pathname, '/');
     assert.equal(await page.locator('#heroPosterTrack img').count(), 3);
-    assert.ok(await page.locator('.poster-control').isHidden(), 'Poster bergerak tanpa tombol jeda atau putar.');
+    assert.ok(await page.locator('.poster-control').isVisible(), 'Tombol jeda atau putar poster tersedia.');
+    assert.equal(await page.locator('.poster-dot').count(), 3);
     const tenant = page.locator('.gf-card');
     await tenant.first().waitFor();
     assert.equal(await tenant.count(), 17);
@@ -180,6 +181,14 @@ try {
         await page.locator('#reportFilterTenant').selectOption('warung-cak-min');
         assert.equal(await page.locator('#evaluationReportTableBody tr').count(), 1);
         assert.equal(await page.locator('#reportKpiReviews').textContent(), '6');
+      }
+      if (path === '/pratinjau/admin' && width <= 768) {
+        await page.locator('#sidebarToggle').click();
+        assert.equal(await page.locator('#adminSidebar').evaluate(el => el.inert), false);
+        await page.locator('#adminSidebar a[data-admin-nav="admin-campuses"]').click();
+        await page.waitForURL(origin + '/pratinjau/admin/kampus');
+        await page.goto(origin + '/pratinjau/admin');
+        await page.locator('#screen-internal h1').waitFor();
       }
       if (path === '/pratinjau/admin' && width === 1440) {
         await page.screenshot({ path: fileURLToPath(new URL('dasbor-pengelola.png', bukti)) });
