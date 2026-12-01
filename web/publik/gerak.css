@@ -90,8 +90,7 @@
 .hero-poster-wrap {
   width: 100% !important;
   height: auto !important;
-  aspect-ratio: 3 / 1;
-  max-height: 340px;
+  aspect-ratio: 16 / 9;
   border-radius: 16px !important;
   overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
@@ -122,6 +121,9 @@
 .catalog-search-box svg {
   color: var(--unusa-green) !important;
   left: 1.1rem !important;
+}
+.hero-poster-slide img {
+  object-fit: contain;
 }
 .catalog-search-input {
   height: 52px !important;
@@ -839,10 +841,6 @@
   #screen-internal .admin-main {
     margin-left: 0 !important;
   }
-  .hero-poster-wrap {
-    aspect-ratio: 2.1 / 1;
-    max-height: 330px;
-  }
   .menu-tier-regular {
     grid-template-columns: 1fr;
   }
@@ -864,8 +862,6 @@
 
 @media (max-width: 640px) {
   .hero-poster-wrap {
-    aspect-ratio: 16 / 9;
-    max-height: 240px;
     border-radius: 13px !important;
   }
   .catalog-search-box {
